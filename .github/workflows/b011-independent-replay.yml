@@ -1,0 +1,30 @@
+name: b-011 approved independent replay
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: review
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7a432019b45420336911bae09109c586cd9a53f8
+          persist-credentials: false
+          path: candidate
+      - run: python3 review/review/b-011/replay.py preflight candidate
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: candidate/lean-directory/sorted-book
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - run: python3 review/review/b-011/replay.py replay candidate --output "${RUNNER_TEMP}/b011-review"
