@@ -18,6 +18,7 @@ jobs:
           ref: 7a432019b45420336911bae09109c586cd9a53f8
           persist-credentials: false
           path: candidate
+      - run: PYTHONDONTWRITEBYTECODE=1 python3 review/review/b-011/test_replay.py
       - run: python3 review/review/b-011/replay.py preflight candidate
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
         with:

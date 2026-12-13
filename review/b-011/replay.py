@@ -30,7 +30,9 @@ def run(root, *args):
 
 def preflight(root, fresh=False):
     require(run(root,"git","rev-parse","HEAD").decode().strip()==CANDIDATE,"wrong candidate HEAD")
-    require(not run(root,"git","status","--porcelain","--untracked-files=all").strip(),"checkout is not clean")
+    status=run(root,"git","status","--porcelain","--untracked-files=normal").decode().splitlines()
+    permitted=set() if fresh else {"?? "+PREFIX+".lake/"}
+    require(set(status)<=permitted,"checkout has unexpected tracked or untracked changes")
     for name, digest in PINS.items():
         require(sha((root/name).read_bytes())==digest,"artifact mismatch: "+name)
     if fresh:
@@ -70,6 +72,9 @@ def replay(root,out):
         data=run(project,*args)
         (out/(label+".log")).write_bytes(data)
         logs[label]=sha(data)
+        print("BEGIN "+label+" SHA256="+logs[label],flush=True)
+        sys.stdout.buffer.write(data); sys.stdout.buffer.flush()
+        print("\nEND "+label,flush=True)
         return data.decode()
     capture("build","lake","build")
     proofs=[capture("threshold","lake","env","lean","ThresholdOptimality.lean"),
