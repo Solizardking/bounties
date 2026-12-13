@@ -1,5 +1,5 @@
 # Verification gate
-Independent preparation only. Lean 4.19.0 and matching Mathlib v4.19.0 are selected for the research draft, not claimed as the eventual bounty target. The Mathlib release tag is a version pin, not a commit-hash lock; retain the generated lake-manifest.json for reproducible dependency resolution after the first successful build.
+Independent preparation only. Lean 4.19.0 and matching Mathlib v4.19.0 are selected for the research draft, not claimed as the eventual bounty target. Mathlib is pinned to immutable commit c44e0c8ee63ca166450922a373c7409c5d26b00b (v4.19.0). Retain the generated lake-manifest.json after the first successful build. The isolated PR workflow runs the Lean build and checks the printed axiom allowlist for all five theorem declarations. CI success is required; this document is not a verification receipt.
 
 From this directory with elan installed:
 ```sh
