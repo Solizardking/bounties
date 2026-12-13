@@ -1,0 +1,52 @@
+name: Sorted book Lean verification
+on:
+  pull_request:
+    paths:
+      - 'lean-directory/sorted-book/**'
+      - '.github/workflows/sorted-book-lean.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: lean-directory/sorted-book
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Audit proof declarations and model
+        working-directory: lean-directory/sorted-book
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake env lean ThresholdOptimality.lean | tee threshold-axioms.log
+          lake env lean GreedySweep.lean | tee sweep-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          expected = {'exchange_cost_le', 'threshold_fill_optimal', 'rivalQty_nonneg', 'sweep_optimal_shifted', 'sweep_optimal'}
+          seen = set()
+          for filename in ['threshold-axioms.log', 'sweep-axioms.log']:
+              for line in Path(filename).read_text().splitlines():
+                  m = re.search(r"'([^']+)' depends on axioms: \[([^\]]*)\]", line)
+                  n = re.search(r"'([^']+)' does not depend on any axioms", line)
+                  if m:
+                      assert {x.strip() for x in m[2].split(',') if x.strip()} <= allowed, line
+                      seen.add(m[1].split('.')[-1])
+                  elif n:
+                      seen.add(n[1].split('.')[-1])
+          assert seen == expected, (seen, expected)
+          print('Axiom allowlist passed for all five theorem declarations')
+          PY
+          python3 check_model.py
