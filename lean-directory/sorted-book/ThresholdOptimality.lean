@@ -1,8 +1,11 @@
-import Mathlib
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
 
 /- Independent mathematical preparation, NOT the official bounty theorem.
    A finite buy-side order book, exact rational arithmetic, fixed total quantity.
-   Kernel verification is pending. -/
+   Model only: no executable or official-statement correspondence claimed. -/
 open scoped BigOperators
 
 namespace Clawd.Bounty.SortedBook
@@ -20,8 +23,8 @@ theorem threshold_fill_optimal {ι : Type*}
     (s : Finset ι) (p cap g x : ι → ℚ) (t : ℚ)
     (hx0 : ∀ i ∈ s, 0 ≤ x i)
     (hxcap : ∀ i ∈ s, x i ≤ cap i)
-    (hg0 : ∀ i ∈ s, 0 ≤ g i)
-    (hgcap : ∀ i ∈ s, g i ≤ cap i)
+    (_hg0 : ∀ i ∈ s, 0 ≤ g i)
+    (_hgcap : ∀ i ∈ s, g i ≤ cap i)
     (hcheap : ∀ i ∈ s, p i < t → g i = cap i)
     (hdear : ∀ i ∈ s, t < p i → g i = 0)
     (hqty : (∑ i ∈ s, g i) = (∑ i ∈ s, x i)) :
@@ -46,3 +49,4 @@ theorem threshold_fill_optimal {ι : Type*}
 #print axioms threshold_fill_optimal
 
 end Clawd.Bounty.SortedBook
+
